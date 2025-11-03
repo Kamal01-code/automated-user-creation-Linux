@@ -1,0 +1,26 @@
+#!/bin/bash
+
+# Check if the CSV file exists
+if [ ! -f users.csv ]; then
+  echo "Error: users.csv file not found!"
+  exit 1
+fi
+
+# Read each line of the CSV file
+while IFS=',' read -r username password
+do
+  # Skip header line
+  if [ "$username" == "username" ]; then
+    continue
+  fi
+
+  # Check if user already exists
+  if id "$username" &>/dev/null; then
+    echo "User $username already exists. Skipping..."
+  else
+    # Create user and set password
+    useradd -m "$username"
+    echo "$username:$password" | chpasswd
+    echo "User $username created successfully."
+  fi
+done < users.csv
